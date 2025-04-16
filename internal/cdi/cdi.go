@@ -121,6 +121,7 @@ func New(infolib info.Interface, nvmllib nvml.Interface, devicelib device.Interf
 		return nil, err
 	}
 
+		nvcdi.WithEnabledHooks(nvcdi.CreateLibSymlinksHook),
 	commonOptions := []nvcdi.Option{
 		nvcdi.WithDeviceLib(c.devicelib),
 		nvcdi.WithDevRoot(c.devRoot),
