@@ -36,6 +36,8 @@ const (
 	ChmodHook = HookName("chmod")
 	// A CreateSymlinksHook is used to create symlinks in the container.
 	CreateSymlinksHook = HookName("create-symlinks")
+	// A CreateLibSymlinksHook is used to create library path compatibility symlinks.
+	CreateLibSymlinksHook = HookName("create-lib-symlinks")
 	// DisableDeviceNodeModificationHook refers to the hook used to ensure that
 	// device nodes are not created by libnvidia-ml.so or nvidia-smi in a
 	// container.
@@ -57,6 +59,8 @@ var defaultDisabledHooks = []HookName{
 	// ChmodHook is disabled by default as it was a workaround for older
 	// versions of crun that has since been fixed.
 	ChmodHook,
+	// CreateLibSymlinksHook is disabled by default; opt-in for backwards compat.
+	CreateLibSymlinksHook,
 }
 
 var _ Discover = (*Hook)(nil)
@@ -213,20 +217,25 @@ func (c cdiHookCreator) isDisabled(name HookName, args ...string) bool {
 
 	// still reject hooks that require args if none were provided
 	switch name {
-	case CreateSymlinksHook, ChmodHook:
+	case CreateSymlinksHook, CreateLibSymlinksHook, ChmodHook:
 		return len(args) == 0
 	}
 	return false
 }
 
 func (c cdiHookCreator) requiredArgs(name HookName) []string {
-	return append(c.fixedArgs, string(name))
+	cliName := name
+	switch name {
+	case CreateLibSymlinksHook:
+		cliName = CreateSymlinksHook
+	}
+	return append(c.fixedArgs, string(cliName))
 }
 
 func (c cdiHookCreator) transformArgs(name HookName, args ...string) []string {
 	var transformedArgs []string
 	switch name {
-	case CreateSymlinksHook:
+	case CreateSymlinksHook, CreateLibSymlinksHook:
 		for _, arg := range args {
 			transformedArgs = append(transformedArgs, "--link", arg)
 		}

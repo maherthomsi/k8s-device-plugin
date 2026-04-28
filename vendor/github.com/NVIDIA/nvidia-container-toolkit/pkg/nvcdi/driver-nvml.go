@@ -103,6 +103,9 @@ func (l *nvcdilib) NewDriverLibraryDiscoverer(version string, libcudaSoParentDir
 	cudaCompatLibHookDiscoverer := discover.NewCUDACompatHookDiscoverer(l.logger, l.hookCreator, &discover.EnableCUDACompatHookOptions{HostDriverVersion: version})
 	discoverers = append(discoverers, cudaCompatLibHookDiscoverer)
 
+	libPathSymlinksDiscoverer := discover.WithLibPathSymlinks(libraries, l.hookCreator, "")
+	discoverers = append(discoverers, libPathSymlinksDiscoverer)
+
 	updateLDCache, _ := discover.NewLDCacheUpdateHook(l.logger, libraries, l.hookCreator)
 	discoverers = append(discoverers, updateLDCache)
 
